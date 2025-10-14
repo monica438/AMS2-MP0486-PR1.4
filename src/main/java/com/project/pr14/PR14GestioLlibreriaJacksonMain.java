@@ -1,7 +1,7 @@
 package com.project.pr14;
 
 import com.project.objectes.Llibre;
-
+import com.project.objectes.Persona;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.core.type.TypeReference;
 import java.io.File;
@@ -50,8 +50,13 @@ public class PR14GestioLlibreriaJacksonMain {
      * @return Llista de llibres o null si hi ha hagut un error en la lectura.
      */
     public List<Llibre> carregarLlibres() {
-        // *************** CODI PRÀCTICA **********************/
-        return null; // Substitueix pel teu
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            return mapper.readValue(dataFile, new TypeReference<List<Llibre>>() {});
+        } catch (IOException e) {
+            e.printStackTrace();
+            return null;
+        }
     }
 
     /**
@@ -62,7 +67,12 @@ public class PR14GestioLlibreriaJacksonMain {
      * @param nouAny Nou any de publicació.
      */
     public void modificarAnyPublicacio(List<Llibre> llibres, int id, int nouAny) {
-        // *************** CODI PRÀCTICA **********************/
+        for (Llibre llibre : llibres) {
+            if (llibre.getId() == id) {
+                llibre.setAny(nouAny);
+                break;
+            }
+        }
     }
 
     /**
@@ -72,7 +82,7 @@ public class PR14GestioLlibreriaJacksonMain {
      * @param nouLlibre Nou llibre a afegir.
      */
     public void afegirNouLlibre(List<Llibre> llibres, Llibre nouLlibre) {
-        // *************** CODI PRÀCTICA **********************/
+        llibres.add(nouLlibre);
     }
 
     /**
@@ -82,7 +92,14 @@ public class PR14GestioLlibreriaJacksonMain {
      * @param id Identificador del llibre a esborrar.
      */
     public void esborrarLlibre(List<Llibre> llibres, int id) {
-        // *************** CODI PRÀCTICA **********************/
+        Iterator<Llibre> iterator = llibres.iterator();
+        while (iterator.hasNext()) {
+            Llibre llibre = iterator.next();
+            if (llibre.getId() == id) {
+                iterator.remove();
+                break;
+            }
+        }
     }
 
     /**
@@ -91,6 +108,12 @@ public class PR14GestioLlibreriaJacksonMain {
      * @param llibres Llista de llibres a guardar.
      */
     public void guardarLlibres(List<Llibre> llibres) {
-        // *************** CODI PRÀCTICA **********************/        
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            File outputFile = new File(dataFile.getParent(), "llibres_output_jackson.json");
+            mapper.writerWithDefaultPrettyPrinter().writeValue(outputFile, llibres);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }    
     }
 }
